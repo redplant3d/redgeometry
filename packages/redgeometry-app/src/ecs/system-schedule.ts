@@ -270,7 +270,9 @@ export class SystemScheduleStorage {
                         // TODO: Implement LCA algorithm
                         assert(
                             nodeA.parentGroupId === nodeB.parentGroupId,
-                            "System dependencies must be defined within the same group",
+                            "System dependencies of '{}' and '{}' must be defined within the same group",
+                            nodeA.id,
+                            nodeB.id,
                         );
 
                         if (
