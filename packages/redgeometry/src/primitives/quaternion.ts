@@ -481,8 +481,13 @@ export class Quaternion implements ReadonlyQuaternion {
     }
 
     public inverse(): Quaternion {
-        const s = this.lengthSq();
-        return new Quaternion(this.a / s, -this.b / s, -this.c / s, -this.d / s);
+        const len2 = this.lengthSq();
+
+        if (REDGEOMETRY_DEBUG) {
+            assert(len2 > 0, "Length must be greater than zero");
+        }
+
+        return new Quaternion(this.a / len2, -this.b / len2, -this.c / len2, -this.d / len2);
     }
 
     public isFinite(): boolean {
@@ -749,6 +754,13 @@ export class Quaternion implements ReadonlyQuaternion {
         this.d = q1.d + q2.d;
     }
 
+    public setConjugate(q: ReadonlyQuaternion): void {
+        this.a = q.a;
+        this.b = -q.b;
+        this.c = -q.c;
+        this.d = -q.d;
+    }
+
     public setDivS(q: ReadonlyQuaternion, s: number): void {
         this.a = q.a / s;
         this.b = q.b / s;
@@ -779,6 +791,19 @@ export class Quaternion implements ReadonlyQuaternion {
         const sin = Math.sin(0.5 * angle);
         const cos = Math.cos(0.5 * angle);
         this.set(cos, 0, 0, sin);
+    }
+
+    public setInverse(q: ReadonlyQuaternion): void {
+        const len2 = this.lengthSq();
+
+        if (REDGEOMETRY_DEBUG) {
+            assert(len2 > 0, "Length must be greater than zero");
+        }
+
+        this.a = q.a / len2;
+        this.b = -q.b / len2;
+        this.c = -q.c / len2;
+        this.d = -q.d / len2;
     }
 
     public setMul(q1: ReadonlyQuaternion, q2: ReadonlyQuaternion): void {
