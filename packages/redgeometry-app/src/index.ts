@@ -11,7 +11,6 @@ import { PLAYGROUND_APP_PART_MODULE_ID, playgroundAppPartModule } from "./app-pa
 import { POLYGON_MINKOWSKI_APP_PART_MODULE_ID, polygonMinkowskiAppPartModule } from "./app-parts/polygon-minkowski.ts";
 import { SAMPLING_APP_PART_MODULE_ID, samplingAppPartModule } from "./app-parts/sampling.ts";
 import { SNAP_ROUNDING_APP_PART_MODULE_ID, snapRoundingAppPartModule } from "./app-parts/snap-rounding.ts";
-import { STRAIGHT_SKELETON_APP_PART_MODULE_ID, straightSkeletonAppPartModule } from "./app-parts/straight-skeleton.ts";
 import { TRIANGULATE_APP_PART_MODULE_ID, triangulateAppPartModule } from "./app-parts/triangulate.ts";
 import { AppLauncher } from "./utility/app-launcher.ts";
 
@@ -67,10 +66,6 @@ launcher.addPart("sampling", {
 launcher.addPart("snap-rounding", {
     id: SNAP_ROUNDING_APP_PART_MODULE_ID,
     fn: snapRoundingAppPartModule,
-});
-launcher.addPart("straight-skeleton", {
-    id: STRAIGHT_SKELETON_APP_PART_MODULE_ID,
-    fn: straightSkeletonAppPartModule,
 });
 launcher.addPart("triangulate", {
     id: TRIANGULATE_APP_PART_MODULE_ID,
