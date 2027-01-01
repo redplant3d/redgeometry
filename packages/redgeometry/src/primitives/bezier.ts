@@ -1013,8 +1013,8 @@ export class Bezier3Curve2 implements ReadonlyBezier3Curve2 {
         t1p3 = t1p2.lerp(t1p3, t1);
         t1p2 = t1p1.lerp(t1p2, t1);
 
-        t0p0 = t0p0.lerp(t0p1, t0);
         t1p1 = t0p0.lerp(t0p1, t1);
+        t0p0 = t0p0.lerp(t0p1, t0);
 
         t0p2 = t1p2.lerp(t1p3, t0);
         t1p3 = t1p2.lerp(t1p3, t1);
