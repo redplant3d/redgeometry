@@ -484,7 +484,7 @@ export class PathOffsetRecursive2 implements PathOffset2 {
 
     public setQualityOptions(options: PathQualityOptions): void {
         this.simplifyTolerance = options.simplifyTolerance;
-        this.cosOffsetTolerance = Math.tan(options.offsetTolerance);
+        this.cosOffsetTolerance = Math.cos(options.offsetTolerance);
     }
 
     private finalizeClosed(output: Path2): void {
