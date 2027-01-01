@@ -49,6 +49,7 @@ export interface ReadonlyBezier1Curve2 {
     readonly pn: ReadonlyVector2;
     readonly type: "bezier-1";
 
+    blossomAt(t: number): Vector2;
     bounds(): MinMaxBox2;
     clone(): Bezier1Curve2;
     controlBounds(): MinMaxBox2;
@@ -77,6 +78,7 @@ export interface ReadonlyBezier2Curve2 {
     readonly pn: ReadonlyVector2;
     readonly type: "bezier-2";
 
+    blossomAt(t0: number, t1: number): Vector2;
     bounds(): MinMaxBox2;
     clone(): Bezier2Curve2;
     closestParameter(p: ReadonlyVector2): number;
@@ -115,6 +117,7 @@ export interface ReadonlyBezier3Curve2 {
     readonly pn: ReadonlyVector2;
     readonly type: "bezier-3";
 
+    blossomAt(t0: number, t1: number, t2: number): Vector2;
     bounds(): MinMaxBox2;
     clone(): Bezier3Curve2;
     coefficients(): [Vector2, Vector2, Vector2, Vector2];
@@ -149,6 +152,7 @@ export interface ReadonlyBezierRCurve2 {
     readonly type: "bezier-r";
     readonly w: number;
 
+    blossomAt(t0: number, t1: number): Vector2;
     bounds(): MinMaxBox2;
     clone(): BezierRCurve2;
     controlBounds(): MinMaxBox2;
@@ -212,6 +216,10 @@ export class Bezier1Curve2 implements ReadonlyBezier1Curve2 {
         const p0 = Vector2.toObject(c.p0);
         const p1 = Vector2.toObject(c.p1);
         return { p0, p1 };
+    }
+
+    public blossomAt(t: number): Vector2 {
+        return this.p0.lerp(this.p1, t);
     }
 
     public bounds(): MinMaxBox2 {
@@ -375,6 +383,16 @@ export class Bezier2Curve2 implements ReadonlyBezier2Curve2 {
         const p1 = Vector2.toObject(c.p1);
         const p2 = Vector2.toObject(c.p2);
         return { p0, p1, p2 };
+    }
+
+    /**
+     * Returns the middle control point of the segment between `t0` and `t1`.
+     */
+    public blossomAt(t0: number, t1: number): Vector2 {
+        const p01 = this.p0.lerp(this.p1, t0);
+        const p12 = this.p1.lerp(this.p2, t0);
+
+        return p01.lerp(p12, t1);
     }
 
     public bounds(): MinMaxBox2 {
@@ -746,6 +764,20 @@ export class Bezier3Curve2 implements ReadonlyBezier3Curve2 {
         const p2 = Vector2.toObject(c.p2);
         const p3 = Vector2.toObject(c.p3);
         return { p0, p1, p2, p3 };
+    }
+
+    /**
+     * Returns the inner control points of the segment between `a` and `b` for `(a, a, b)` and `(a, b, b)`.
+     */
+    public blossomAt(t0: number, t1: number, t2: number): Vector2 {
+        const p01 = this.p0.lerp(this.p1, t0);
+        const p12 = this.p1.lerp(this.p2, t0);
+        const p23 = this.p2.lerp(this.p3, t0);
+
+        const p012 = p01.lerp(p12, t1);
+        const p123 = p12.lerp(p23, t1);
+
+        return p012.lerp(p123, t2);
     }
 
     public bounds(): MinMaxBox2 {
@@ -1147,6 +1179,20 @@ export class BezierRCurve2 implements ReadonlyBezierRCurve2 {
         const p1 = Vector2.toObject(c.p1);
         const p2 = Vector2.toObject(c.p2);
         return { p0, p1, p2, w: c.w };
+    }
+
+    /**
+     * Returns the middle control point of the segment between `t0` and `t1`.
+     */
+    public blossomAt(t0: number, t1: number): Vector2 {
+        const [p0, p1, p2] = this.projectivePoints();
+
+        const p01 = p0.lerp(p1, t0);
+        const p12 = p1.lerp(p2, t0);
+
+        const p = p01.lerp(p12, t1);
+
+        return Vector2.fromXYW(p.x, p.y, p.z);
     }
 
     public bounds(): MinMaxBox2 {
