@@ -6,7 +6,8 @@ import {
     simplifyConic,
     simplifyCubicContinious,
     simplifyDistanceCubic,
-    simplifyParameterStepConic,
+    simplifyEqualWeightFactorConic,
+    simplifyEqualWeightStepConic,
     simplifyParameterStepCubic,
     simplifyParameterStepQuad,
 } from "../internal/path-simplify.ts";
@@ -189,22 +190,36 @@ export class PathStrokeIncremental2 implements PathStroke2 {
         this.tanOffsetTolerance = Math.tan(options.offsetTolerance);
     }
 
-    private strokeConic(c0: ReadonlyBezierRCurve2): void {
-        let t = simplifyParameterStepConic(c0, 4, this.simplifyTolerance);
-        let c = c0;
+    private strokeConic(c: ReadonlyBezierRCurve2): void {
+        const factor = simplifyEqualWeightFactorConic(c, this.simplifyTolerance);
 
-        while (t > 0 && t < 1) {
-            const [c1, c2] = c.splitAt(t);
+        let p0 = c.p0;
+        let t0 = 0;
+        let t1 = simplifyEqualWeightStepConic(c, factor, t0);
 
-            const cc1 = simplifyConic(c1);
-            this.strokeQuadratic(cc1);
+        while (t1 > 0 && t1 < 1) {
+            const p1 = c.blossomAt(t0, t1);
+            const p2 = c.blossomAt(t1, t1);
+            const cc = new Bezier2Curve2(p0, p1, p2);
 
-            t = t / (1 - t);
-            c = c2;
+            this.strokeQuadratic(cc);
+
+            p0 = p2;
+            t0 = t1;
+            t1 = simplifyEqualWeightStepConic(c, factor, t0);
         }
 
-        const cc = simplifyConic(c);
-        this.strokeQuadratic(cc);
+        if (t0 > 0) {
+            const p1 = c.blossomAt(t0, 1);
+            const cc = new Bezier2Curve2(p0, p1, c.p2);
+
+            this.strokeQuadratic(cc);
+        } else {
+            // The blossom of the whole curve is not defined if the weight is zero or infinite
+            const cc = simplifyConic(c);
+
+            this.strokeQuadratic(cc);
+        }
     }
 
     private strokeCubic(c0: ReadonlyBezier3Curve2): void {

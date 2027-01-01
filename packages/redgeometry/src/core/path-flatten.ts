@@ -2,7 +2,8 @@ import { assertUnreachable } from "../internal/debug.ts";
 import {
     simplifyConic,
     simplifyCubicMidpoint,
-    simplifyParameterStepConic,
+    simplifyEqualWeightFactorConic,
+    simplifyEqualWeightStepConic,
     simplifyParameterStepCubic,
 } from "../internal/path-simplify.ts";
 import {
@@ -114,20 +115,36 @@ export class PathFlattenIncremental2 implements PathFlatten2 {
         this.simplifyTolerance = options.simplifyTolerance;
     }
 
-    private flattenConic(c0: ReadonlyBezierRCurve2, output: Path2): void {
-        let t = simplifyParameterStepConic(c0, 4, this.simplifyTolerance);
-        let c = c0;
+    private flattenConic(c: ReadonlyBezierRCurve2, output: Path2): void {
+        const factor = simplifyEqualWeightFactorConic(c, this.simplifyTolerance);
 
-        while (t < 1) {
-            const [c1, c2] = c.splitAt(t);
+        let p0 = c.p0;
+        let t0 = 0;
+        let t1 = simplifyEqualWeightStepConic(c, factor, t0);
 
-            this.flattenQuadratic(simplifyConic(c1), output);
+        while (t1 > 0 && t1 < 1) {
+            const p1 = c.blossomAt(t0, t1);
+            const p2 = c.blossomAt(t1, t1);
+            const cc = new Bezier2Curve2(p0, p1, p2);
 
-            t = t / (1 - t);
-            c = c2;
+            this.flattenQuadratic(cc, output);
+
+            p0 = p2;
+            t0 = t1;
+            t1 = simplifyEqualWeightStepConic(c, factor, t0);
         }
 
-        this.flattenQuadratic(simplifyConic(c), output);
+        if (t0 > 0) {
+            const p1 = c.blossomAt(t0, 1);
+            const cc = new Bezier2Curve2(p0, p1, c.p2);
+
+            this.flattenQuadratic(cc, output);
+        } else {
+            // The blossom of the whole curve is not defined if the weight is zero or infinite
+            const cc = simplifyConic(c);
+
+            this.flattenQuadratic(cc, output);
+        }
     }
 
     private flattenCubic(c0: ReadonlyBezier3Curve2, output: Path2): void {

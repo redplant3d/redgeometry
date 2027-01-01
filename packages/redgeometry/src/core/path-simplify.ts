@@ -4,7 +4,8 @@ import {
     simplifyConic,
     simplifyCubicContinious,
     simplifyDistanceCubic,
-    simplifyParameterStepConic,
+    simplifyEqualWeightFactorConic,
+    simplifyEqualWeightStepConic,
     simplifyParameterStepCubic,
 } from "../internal/path-simplify.ts";
 import {
@@ -98,22 +99,30 @@ export class PathSimplifyIncremental2 implements PathSimplify2 {
         this.tolerance = options.simplifyTolerance;
     }
 
-    private simplifyConic(output: Path2, c0: ReadonlyBezierRCurve2): void {
-        let t = simplifyParameterStepConic(c0, 4, this.tolerance);
-        let c = c0;
+    private simplifyConic(output: Path2, c: ReadonlyBezierRCurve2): void {
+        const factor = simplifyEqualWeightFactorConic(c, this.tolerance);
 
-        while (t < 1) {
-            const [c1, c2] = c.splitAt(t);
+        let t0 = 0;
+        let t1 = simplifyEqualWeightStepConic(c, factor, t0);
 
-            const cc1 = simplifyConic(c1);
-            output.quadTo(cc1.p1, cc1.p2);
+        while (t1 > 0 && t1 < 1) {
+            const p1 = c.blossomAt(t0, t1);
+            const p2 = c.blossomAt(t1, t1);
 
-            t = t / (1 - t);
-            c = c2;
+            output.quadTo(p1, p2);
+
+            t0 = t1;
+            t1 = simplifyEqualWeightStepConic(c, factor, t0);
         }
 
-        const cc = simplifyConic(c);
-        output.quadTo(cc.p1, cc.p2);
+        if (t0 > 0) {
+            const p1 = c.blossomAt(t0, 1);
+
+            output.quadTo(p1, c.p2);
+        } else {
+            // The blossom of the whole curve is not defined if the weight is zero or infinite
+            output.quadTo(c.p1, c.p2);
+        }
     }
 
     private simplifyCubic(output: Path2, c0: ReadonlyBezier3Curve2): void {

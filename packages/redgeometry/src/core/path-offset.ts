@@ -7,7 +7,8 @@ import {
     simplifyConic,
     simplifyCubicContinious,
     simplifyDistanceCubic,
-    simplifyParameterStepConic,
+    simplifyEqualWeightFactorConic,
+    simplifyEqualWeightStepConic,
     simplifyParameterStepCubic,
     simplifyParameterStepQuad,
 } from "../internal/path-simplify.ts";
@@ -206,22 +207,36 @@ export class PathOffsetIncremental2 implements PathOffset2 {
         this.buffer.clear();
     }
 
-    private offsetConic(c0: ReadonlyBezierRCurve2): void {
-        let t = simplifyParameterStepConic(c0, 4, this.simplifyTolerance);
-        let c = c0;
+    private offsetConic(c: ReadonlyBezierRCurve2): void {
+        const factor = simplifyEqualWeightFactorConic(c, this.simplifyTolerance);
 
-        while (t < 1) {
-            const [c1, c2] = c.splitAt(t);
+        let p0 = c.p0;
+        let t0 = 0;
+        let t1 = simplifyEqualWeightStepConic(c, factor, t0);
 
-            const cc1 = simplifyConic(c1);
-            this.offsetQuadratic(cc1);
+        while (t1 > 0 && t1 < 1) {
+            const p1 = c.blossomAt(t0, t1);
+            const p2 = c.blossomAt(t1, t1);
+            const cc = new Bezier2Curve2(p0, p1, p2);
 
-            t = t / (1 - t);
-            c = c2;
+            this.offsetQuadratic(cc);
+
+            p0 = p2;
+            t0 = t1;
+            t1 = simplifyEqualWeightStepConic(c, factor, t0);
         }
 
-        const cc = simplifyConic(c);
-        this.offsetQuadratic(cc);
+        if (t0 > 0) {
+            const p1 = c.blossomAt(t0, 1);
+            const cc = new Bezier2Curve2(p0, p1, c.p2);
+
+            this.offsetQuadratic(cc);
+        } else {
+            // The blossom of the whole curve is not defined if the weight is zero or infinite
+            const cc = simplifyConic(c);
+
+            this.offsetQuadratic(cc);
+        }
     }
 
     private offsetCubic(c0: ReadonlyBezier3Curve2): void {
