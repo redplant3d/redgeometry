@@ -1,4 +1,4 @@
-import { formatString, type FormatParameters } from "../internal/string.js";
+import { formatString, type FormatParameters } from "../internal/string.ts";
 
 export type LogFn = (message: string) => void;
 

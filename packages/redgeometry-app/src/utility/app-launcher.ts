@@ -1,6 +1,6 @@
 import { START_SCHEDULE_ID, STOP_SCHEDULE_ID, UPDATE_SCHEDULE_ID, type AppLauncherData } from "../ecs-modules/app.ts";
 import type { AnimationFrameEvent } from "../ecs-modules/time.ts";
-import { WorldStorage, type WorldModuleOptions } from "../ecs/world.js";
+import { WorldStorage, type WorldModuleOptions } from "../ecs/world.ts";
 
 export type AppPartId = string;
 

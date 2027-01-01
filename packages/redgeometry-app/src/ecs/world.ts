@@ -1,6 +1,6 @@
 import { assert } from "redgeometry/src/internal/debug";
 import { log } from "redgeometry/src/internal/log";
-import { WorldDataStorage, type WorldData, type WorldDataId, type WorldDataIdOf } from "./data.js";
+import { WorldDataStorage, type WorldData, type WorldDataId, type WorldDataIdOf } from "./data.ts";
 import {
     EntityComponentIterator,
     EntityComponentStorage,
@@ -16,14 +16,14 @@ import {
     type WorldEventId,
     type WorldEventIdOf,
 } from "./event.ts";
-import { WorldPluginStorage, type WorldPlugin, type WorldPluginId, type WorldPluginIdOf } from "./plugin.js";
+import { WorldPluginStorage, type WorldPlugin, type WorldPluginId, type WorldPluginIdOf } from "./plugin.ts";
 import {
     SystemScheduleStorage,
     type SystemDependencyOptions,
     type SystemGroupOptions,
     type SystemOptions,
     type SystemScheduleId,
-} from "./system-schedule.js";
+} from "./system-schedule.ts";
 
 export type WorldId = string;
 export type WorldModuleId = string;
